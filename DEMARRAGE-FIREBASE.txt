@@ -1,0 +1,56 @@
+APC-STUDIO — VERSION FIREBASE (v19)
+===================================
+
+CE QUE CONTIENT CETTE VERSION
+- L'application pédagogique existante est conservée (F2/F3, Seconde/Première/Terminale, outils, illustrations et PWA).
+- Firebase Authentication gère les comptes enseignants et administrateurs.
+- Cloud Firestore conserve uniquement les comptes/profils et le référentiel officiel des modules.
+- Les travaux personnels (documents, notes, progressions, état de travail) restent dans le navigateur et ne sont jamais envoyés à Firestore.
+- Déconnexion : fermeture de session Firebase et effacement du stockage local/session de travail.
+- Nouvelle session/onglet : nettoyage du stockage de travail local. Le cache PWA des ressources officielles est conservé.
+- Les enseignants s'inscrivent librement. Le premier administrateur est désigné par l'adresse configurée dans firebase-config.js ET firestore.rules.
+- Les rôles et modifications du référentiel sont protégés par les règles Firestore ; le masquage de l'interface n'est qu'un complément.
+
+IMPORTANT — CONFIGURATION AVANT PUBLICATION
+1. Créer un projet dans https://console.firebase.google.com/ (forfait Spark pour commencer).
+2. Dans Authentication > Sign-in method, activer Email/Password.
+3. Dans Authentication > Settings > Authorized domains, vérifier que le domaine Firebase Hosting est autorisé (il l'est généralement automatiquement).
+4. Dans Project settings > General > Your apps, ajouter une application Web (icône </>) et copier sa configuration.
+5. Modifier public/firebase-config.js : renseigner apiKey, authDomain, projectId et appId.
+6. Dans public/firebase-config.js, remplacer APC_ADMIN_EMAIL par l'adresse exacte du premier administrateur.
+7. Dans firestore.rules, remplacer administrateur@exemple.cm par exactement la même adresse.
+8. Déployer les règles Firestore et le site depuis le dossier racine avec Firebase CLI :
+   npm install -g firebase-tools
+   firebase login
+   firebase use --add       (choisir le projet Firebase créé)
+   firebase deploy --only firestore:rules,hosting
+9. Ouvrir l'adresse https://PROJECT_ID.web.app.
+10. Créer le compte avec l'adresse administrateur configurée, vérifier l'e-mail reçu, puis se connecter.
+11. Le premier compte admin initialise le référentiel partagé à partir des modules inclus dans l'application.
+12. Les enseignants peuvent ensuite créer leurs comptes et utiliser les outils.
+
+CONFIGURATION FIREBASE
+- Authentication : Email/Password.
+- Firestore : créer la base en mode production, choisir une région proche des utilisateurs si possible. La région Firestore ne peut pas être changée ensuite.
+- Hosting : déployé par firebase deploy.
+- Aucun service Node.js, SQLite, clé Gemini ou clé d'IA n'est requis pour les fonctions ordinaires.
+
+SÉCURITÉ ET LIMITES
+- La configuration Web Firebase (apiKey, projectId, appId) est publique par conception ; les règles Firestore contrôlent les accès.
+- L'adresse du premier administrateur doit être identique dans firebase-config.js et firestore.rules. Ne pas publier avec l'adresse d'exemple.
+- Le compte admin doit confirmer son adresse e-mail avant sa première connexion.
+- Firestore contient uniquement les profils et les modules officiels. Aucune collection de travaux personnels n'est créée.
+- Le stockage de modules officiels est un document Firestore ; la limite Firestore d'un document est de 1 Mio. Si le catalogue dépasse cette limite, il faudra le répartir en plusieurs documents.
+- Le forfait Spark a des quotas gratuits et des limites ; vérifier les tarifs officiels Google avant toute montée en charge. Aucun moyen de paiement n'est nécessaire pour démarrer sur Spark.
+- Le mode session Firebase est limité à l'onglet/session navigateur. Un nouveau contexte peut demander une nouvelle connexion.
+- Une fermeture brutale du navigateur ne déclenche pas nécessairement la déconnexion. Au prochain nouvel onglet/session, le stockage local de travail est nettoyé. Le cache PWA officiel est conservé.
+- Les enseignants ne doivent pas utiliser plusieurs onglets en parallèle : un nouvel onglet démarre un espace vierge et peut effacer le travail local de l'autre onglet.
+- Les règles actuelles protègent les profils et le document du référentiel modules. Les autres contenus intégrés en lecture seule dans le code restent livrés avec le site.
+
+TESTS RECOMMANDÉS AVANT DIFFUSION
+- Créer le compte administrateur, vérifier l'e-mail, se connecter.
+- Vérifier que l'administration des utilisateurs est visible.
+- Créer un compte enseignant sur une autre session et vérifier qu'il n'a pas le bouton Administration ni les actions de modification des modules.
+- Modifier un module en administrateur, puis vérifier qu'il est visible après connexion enseignant.
+- Enregistrer un document en enseignant, se déconnecter, puis vérifier qu'il n'est plus présent après reconnexion.
+- Vérifier que les fichiers téléchargés restent dans l'appareil.
