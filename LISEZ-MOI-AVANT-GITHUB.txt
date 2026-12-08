@@ -1,0 +1,37 @@
+APC STUDIO — MISE À JOUR V23 (NAVIGATEUR GITHUB)
+================================================
+
+CE QUI A ÉTÉ CORRIGÉ
+- La consultation des ressources déjà publiées est ouverte sans compte.
+- La connexion reste requise pour envoyer une contribution.
+- La validation, la publication, le refus et la suppression des propositions restent réservés à l'administrateur.
+- Les règles Firestore et Storage autorisent la lecture publique des seuls contenus publiés ; les propositions en attente restent privées.
+- Le chargement des modules validés ne supprime plus les modules locaux F2/F3 marqués isCustom.
+- Correction de la correspondance officielle F2 : C5 = Systèmes électroniques embarqués (135 h, Seconde/Première) ; C6 = Systèmes électroniques complexes (105 h, Terminale).
+- Ajout des workflows GitHub Actions : aperçu temporaire sur une Pull Request, puis déploiement complet après fusion dans main/master.
+
+AVANT DE COMMENCER
+1. Conserver le dépôt GitHub actuel. Ne pas supprimer les fichiers existants.
+2. Créer une branche de sauvegarde ou télécharger une copie ZIP du dépôt actuel.
+3. Le workflow exige un secret GitHub nommé exactement :
+   FIREBASE_SERVICE_ACCOUNT_APC_STUDIO_EKS
+   Sa valeur doit être le JSON d'un compte de service autorisé à déployer sur le projet Firebase apc-studio-eks.
+4. Le fichier firebase-config.js conserve volontairement la valeur de stockage non renseignée :
+   storageBucket = REMPLACER_PAR_LE_BUCKET_EXACT
+   Ne pas deviner cette valeur. La récupérer dans Firebase Console > Storage ou dans les paramètres du projet, puis corriger firebase-config.js avant de publier si Storage est utilisé.
+5. Google et E-mail/Mot de passe sont prévus dans l'interface actuelle. Facebook et X ne sont pas activés dans ce paquet : chacun nécessite la création/configuration d'une application fournisseur et l'activation du fournisseur correspondant dans Firebase Authentication.
+
+MISE À JOUR AVEC LE NAVIGATEUR (SANS TERMINAL)
+- Ouvrir le dépôt GitHub dans le navigateur.
+- Créer une branche de sauvegarde avant toute modification.
+- Dans le dépôt, ouvrir Add file > Upload files.
+- Déposer les fichiers du paquet V23 en conservant exactement leur arborescence et leurs noms. Pour chaque fichier existant, accepter le remplacement ; pour les nouveaux fichiers, conserver le chemin .github/workflows/...
+- Valider les changements dans une nouvelle branche, puis ouvrir une Pull Request vers main (ou master).
+- Ouvrir l'onglet Actions et attendre le workflow « APC Studio - aperçu Firebase ».
+- Tester le lien d'aperçu : consultation publique, sélection des classes F2/F3, générateurs, bibliothèque, connexion et soumission.
+- Si tout est correct, fusionner la Pull Request. Le workflow « APC Studio - publication Firebase » publiera le site et les règles.
+
+IMPORTANT
+- Ne pas fusionner si le workflow d'aperçu échoue.
+- Les anciennes données Firestore ne sont pas effacées par ces règles ; toutefois, vérifier la bibliothèque et les modules après publication.
+- Le déploiement GitHub nécessite le secret de compte de service et les droits IAM Firebase adéquats.

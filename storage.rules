@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider
+           != 'anonymous';
+    }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'cirano237e@gmail.com';
+    }
+    function pendingSubmission(uid, id) {
+      return firestore.exists(
+        /databases/(default)/documents/submissions/$(id)
+      )
+      && firestore.get(
+        /databases/(default)/documents/submissions/$(id)
+      ).data.ownerId == uid
+      && firestore.get(
+        /databases/(default)/documents/submissions/$(id)
+      ).data.status == 'pending';
+    }
+    // Fichiers proposés par les utilisateurs
+    match /submissions/{uid}/{submissionId}/{fileName} {
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && pendingSubmission(uid, submissionId)
+        && request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'application/pdf|text/plain|text/markdown|image/jpeg|image/png|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document|application/vnd.ms-excel|application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+      // Lecture uniquement après publication
+      allow read: if isAdmin()
+        || firestore.exists(
+          /databases/(default)/documents/library/$(submissionId)
+        );
+      allow update: if false;
+      // Suppression réservée à l'administrateur
+      allow delete: if isAdmin();
+    }
+    // Tout autre accès est interdit
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
