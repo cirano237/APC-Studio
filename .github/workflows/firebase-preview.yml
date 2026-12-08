@@ -1,0 +1,23 @@
+
+name: APC Studio - aperçu Firebase
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Déployer l'aperçu
+        run: firebase hosting:channel:deploy preview --project apc-studio-eks
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
